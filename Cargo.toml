@@ -1,0 +1,20 @@
+[package]
+name = "roblox-dev-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server for Roblox game development workflow"
+
+[[bin]]
+name = "roblox-dev-mcp"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+ignore = "0.4"
+toml = "0.8"
+
+[profile.release]
+strip = true
+lto = true

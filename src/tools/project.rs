@@ -1,5 +1,7 @@
-use crate::constants::templates;
-use crate::util;
+// This module is not compiled. Init logic lives in main.rs (--init CLI flag).
+// Run `roblox-dev-mcp --init` from your project root to generate
+// .github/copilot-instructions.md and .vscode/mcp.json.
+
 use serde_json::{json, Value};
 use std::error::Error;
 use std::fs;

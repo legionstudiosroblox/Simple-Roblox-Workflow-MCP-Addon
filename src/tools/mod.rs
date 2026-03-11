@@ -1,5 +1,4 @@
 pub mod git;
-pub mod project;
 pub mod search;
 
 use serde_json::{json, Value};
@@ -9,10 +8,7 @@ const KNOWN_TOOLS: &[&str] = &[
     "git_status",
     "git_diff",
     "git_log",
-    "grep_scripts",
     "find_deprecated_apis",
-    "get_project_info",
-    "init_roblox_project",
 ];
 
 pub fn list_tools() -> Value {
@@ -65,28 +61,6 @@ pub fn list_tools() -> Value {
                 }
             },
             {
-                "name": "grep_scripts",
-                "description": "Regex search across all Luau/Lua scripts in the project. Returns matching lines with file paths and line numbers. Respects .gitignore.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "pattern": {
-                            "type": "string",
-                            "description": "Regex pattern to search for"
-                        },
-                        "path": {
-                            "type": "string",
-                            "description": "Subdirectory to search within. Default: project root"
-                        },
-                        "max_results": {
-                            "type": "integer",
-                            "description": "Maximum results to return. Default: 50"
-                        }
-                    },
-                    "required": ["pattern"]
-                }
-            },
-            {
                 "name": "find_deprecated_apis",
                 "description": "Scans all Luau/Lua scripts for deprecated Roblox API usage (wait, spawn, BodyVelocity, game.Workspace, etc.). Returns violations with exact line, deprecated API name, and correct replacement.",
                 "inputSchema": {
@@ -95,27 +69,6 @@ pub fn list_tools() -> Value {
                         "path": {
                             "type": "string",
                             "description": "Subdirectory to scan. Default: project root"
-                        }
-                    }
-                }
-            },
-            {
-                "name": "get_project_info",
-                "description": "Returns project structure: Wally dependencies (wally.toml), Rojo config (default.project.json), aftman tools, and src/ directory layout.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {}
-                }
-            },
-            {
-                "name": "init_roblox_project",
-                "description": "Generates .github/copilot-instructions.md (Roblox coding rules auto-loaded by VS Code) and .vscode/mcp.json (MCP server config). Run once per new project.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "force": {
-                            "type": "boolean",
-                            "description": "Overwrite existing files. Default: false"
                         }
                     }
                 }
@@ -152,10 +105,7 @@ fn dispatch(name: &str, args: &Value) -> Result<String, Box<dyn Error>> {
         "git_status" => git::git_status(),
         "git_diff" => git::git_diff(args),
         "git_log" => git::git_log(args),
-        "grep_scripts" => search::grep_scripts(args),
         "find_deprecated_apis" => search::find_deprecated_apis(args),
-        "get_project_info" => project::get_project_info(),
-        "init_roblox_project" => project::init_roblox_project(args),
         _ => Err(format!("Unknown tool: {}", name).into()),
     }
 }

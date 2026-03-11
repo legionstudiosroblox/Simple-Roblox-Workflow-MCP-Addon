@@ -1,4 +1,5 @@
 use std::io::{self, BufReader};
+use std::fs;
 
 mod constants;
 mod prompts;
@@ -7,6 +8,12 @@ mod tools;
 mod util;
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--init") {
+        run_init();
+        return;
+    }
+
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut reader = BufReader::new(stdin.lock());
@@ -52,4 +59,36 @@ fn handle_initialize(
             "version": "0.1.0"
         }
     }))
+}
+
+fn run_init() {
+    use constants::templates;
+    let cwd = util::cwd();
+    let files: &[(&std::path::Path, &str)] = &[
+        (
+            std::path::Path::new(".github/copilot-instructions.md"),
+            templates::COPILOT_INSTRUCTIONS,
+        ),
+        (
+            std::path::Path::new(".vscode/mcp.json"),
+            templates::MCP_JSON_TEMPLATE,
+        ),
+    ];
+    for (rel, content) in files {
+        let path = cwd.join(rel);
+        if path.exists() {
+            println!("skipped (exists): {}", rel.display());
+            continue;
+        }
+        if let Some(parent) = path.parent() {
+            if let Err(e) = fs::create_dir_all(parent) {
+                eprintln!("error: could not create {}: {}", parent.display(), e);
+                continue;
+            }
+        }
+        match fs::write(&path, content) {
+            Ok(_) => println!("created: {}", rel.display()),
+            Err(e) => eprintln!("error: could not write {}: {}", rel.display(), e),
+        }
+    }
 }

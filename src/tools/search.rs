@@ -6,64 +6,6 @@ use serde_json::{json, Value};
 use std::error::Error;
 use std::fs;
 
-pub fn grep_scripts(args: &Value) -> Result<String, Box<dyn Error>> {
-    let pattern = args
-        .get("pattern")
-        .and_then(|v| v.as_str())
-        .ok_or("Missing required 'pattern' argument")?;
-    let path = args.get("path").and_then(|v| v.as_str());
-    let max_results: usize = args
-        .get("max_results")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(50) as usize;
-
-    let cwd = util::cwd();
-    let root = match path {
-        Some(p) => cwd.join(p),
-        None => cwd.clone(),
-    };
-
-    let re = Regex::new(pattern)?;
-    let mut matches = Vec::new();
-    let mut truncated = false;
-
-    for entry in WalkBuilder::new(&root).build().flatten() {
-        let file_path = entry.path();
-        if !is_luau_file(file_path) {
-            continue;
-        }
-
-        let content = match fs::read_to_string(file_path) {
-            Ok(c) => c,
-            Err(_) => continue,
-        };
-
-        for (i, line) in content.lines().enumerate() {
-            if re.is_match(line) {
-                let rel_path = file_path.strip_prefix(&cwd).unwrap_or(file_path);
-                matches.push(json!({
-                    "file": normalize_path(rel_path),
-                    "line": i + 1,
-                    "text": line.trim()
-                }));
-                if matches.len() >= max_results {
-                    truncated = true;
-                    break;
-                }
-            }
-        }
-        if truncated {
-            break;
-        }
-    }
-
-    Ok(serde_json::to_string(&json!({
-        "matches": matches,
-        "total": matches.len(),
-        "truncated": truncated
-    }))?)
-}
-
 pub fn find_deprecated_apis(args: &Value) -> Result<String, Box<dyn Error>> {
     let path = args.get("path").and_then(|v| v.as_str());
     let cwd = util::cwd();
